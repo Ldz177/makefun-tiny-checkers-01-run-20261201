@@ -9,7 +9,7 @@ for q in G:
  PM[q]=RK[r]+C[f];PK[q]=KK[r]+C[f]
  for d in range(4):
   a=1-d//2*2;b=d%2*2-1;ST[q][d]=V(r+a,f+b);JU[q][d]=V(r+2*a,f+2*b)
-TT={};N=0;TO=0;BD=30000;Z=EOFError
+TT={};N=0;TO=0;BD=30000;Z=EOFError;H=[0]*2048
 def gen(b,w,k,s):
  u=b if s==0 else w;t=w if s==0 else b;o=u|t;c=15<<28*(1-s);m=2*s;mv=[];D=(range(m,m+2),range(4))
  def jp(st,q,g,pa,tk,oc,th,sc):
@@ -19,8 +19,8 @@ def gen(b,w,k,s):
    if l<0 or oc>>l&1:continue
    n=ST[q][d]
    if th>>n&1:
-    an=1;v=tk|1<<n;z=sc+100+200*(k>>n&1)
-    if not g and c>>l&1:mv.append((st,l,v,1,pa*32+l,z+200))
+    an=1;v=tk|1<<n;z=sc+100+30*(k>>n&1)
+    if not g and c>>l&1:mv.append((st,l,v,1,pa*32+l,z+30))
     else:jp(st,l,g,pa*32+l,v,oc&~(1<<n),th&~(1<<n),z)
   if not an and tk:mv.append((st,q,tk,0,pa,sc))
  for q in G:
@@ -33,7 +33,7 @@ def gen(b,w,k,s):
     l=ST[q][d]
     if l>=0 and not o>>l&1:
      cr=0 if g else c>>l&1
-     mv.append((q,l,0,cr,(32+q)*32+l,200*cr))
+     mv.append((q,l,0,cr,(32+q)*32+l,30*cr))
  return mv
 def ev(b,w,k,s):
  sc=0;mt=0;pc=0
@@ -41,7 +41,7 @@ def ev(b,w,k,s):
   x=z
   while x:
    l=x&-x;q=l.bit_length()-1;x-=l;pc+=1
-   if k>>q&1:mt+=sg*300;sc+=sg*(300+PK[q if sg>0 else 31-q])
+   if k>>q&1:mt+=sg*130;sc+=sg*(130+PK[q if sg>0 else 31-q])
    else:mt+=sg*100;sc+=sg*(100+PM[q if sg>0 else 31-q])
  sc+=(mt*(24-pc))//96
  return sc if s==0 else -sc
@@ -84,7 +84,7 @@ def sr(b,w,k,s,d,a,be,q,pl):
   if e[1]==2 and sc>=be:return sc
   if e[1]==3 and sc<=a:return sc
  bm=e[3] if e else -1
- if len(mv)>1:mv.sort(key=lambda v:(v[0]*32+v[1]!=bm,-v[5]))
+ if len(mv)>1:mv.sort(key=lambda v:(v[0]*32+v[1]!=bm,-v[5],-H[s*1024+v[0]*32+v[1]]))
  if d<=0:return qs(b,w,k,s,a,be,q,pl,mv)
  ao=a;bs=-99999;bmv=0
  for v in mv:
@@ -92,7 +92,9 @@ def sr(b,w,k,s,d,a,be,q,pl):
   x=-sr(nb,nw,nk,ns,d-1,-be,-a,0 if v[2] else q+1,pl+1)
   if x>bs:bs=x;bmv=v[0]*32+v[1]
   if x>a:a=x
-  if a>=be:break
+  if a>=be:
+   if not v[2]:H[s*1024+v[0]*32+v[1]]+=d*d
+   break
  TT[key]=(d,3 if bs<=ao else 2 if bs>=be else 1,bs,bmv)
  return bs
 def think(b,w,k,s,q,lg):
@@ -107,7 +109,7 @@ def think(b,w,k,s,q,lg):
    lg.sort(key=lambda v:v is not best)
    for v in lg:
     nb,nw,nk,ns=mk(b,w,k,s,v)
-    x=-sr(nb,nw,nk,ns,d-1,-99999,99999,0 if v[2] else q+1,1)
+    x=-sr(nb,nw,nk,ns,d-1,-99999,-bs,0 if v[2] else q+1,1)
     if x>bs:bs=x;bb=v
    best=bb
   except Z:break
